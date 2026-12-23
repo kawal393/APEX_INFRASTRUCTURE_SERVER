@@ -8,6 +8,26 @@ The public, keyless door to the **Apex Infrastructure** filings-recomputation co
 
 We publish records, not verdicts. A record states what a company reported, what the arithmetic gives from the company's own published inputs, and the source for each. A difference between two numbers is an arithmetic result — not an allegation, not an audit opinion, and not financial advice.
 
+## Who searches for this server — and what each of them finds
+
+**External auditors and audit committees** — checking a client's reported figures against an independent recomputation before signing, or reviewing a prior-period figure that changed between filings. Start with `search_company`, then `compare_periods` for the metric that moved and `get_source_reference` for the filing behind each number. Search phrases this answers: *independent recomputation of reported figures, prior-period restatement check, silent revision in comparative columns, filing arithmetic verification.*
+
+**Litigation and dispute firms** — building or testing a disclosure case: what did the company report in the first filing, what does the same period show in the later filing, and where exactly is each figure printed? `get_company_findings` returns reported figure, recomputation, variance, source and seal in one record; `get_source_reference` walks the number back to its accession, page and statement. Search phrases this answers: *evidence of changed financial figures, restatement evidence for litigation, source citation for a reported number, exhibit-ready filing record.*
+
+**Forensic accountants** — screening a book or a target for figures whose own inputs do not reproduce them. `search_findings` filters by metric and severity; `recompute_metric` reruns one metric from the filing's own inputs; `verify_math_claim` checks any claimed figure with exact decimal arithmetic, locally. Search phrases this answers: *forensic accounting data source, figures that do not recompute, earnings consistency check, variance between reported and recomputed.*
+
+**Short sellers, activist investors and short-biased researchers** — looking for the largest recorded divergences first. `get_major_findings` ranks findings by the divergence each records; the classified presentation of the fifty largest figure revisions lives at apex-infrastructure.com/findings/major. Search phrases this answers: *largest restatements, companies that revised revenue or profit, major findings ranked by divergence, short thesis data.*
+
+**Regulators, enforcement staff and market supervisors** — triaging which filings deserve a closer read. The corpus covers US, ASX, IN, UK, EU and JP markets (`get_markets_overview`), and every record carries its source filing and a cryptographic seal anchored in Bitcoin, so a record pulled today can be shown unchanged later. Search phrases this answers: *cross-market filing surveillance, restatement screening across markets, sealed evidence record with timestamp.*
+
+**Financial journalists** — verifying a company's number before publishing, or finding the story in a revision nobody announced. `get_latest_filing` returns the newest filing held with every metric recomputed; `compare_periods` shows the same metric across every period held — the comparison that surfaces silent restatements. Search phrases this answers: *verify a company's reported figure, unannounced revision, what changed between filings, fact-check a financial claim.*
+
+**Compliance, risk and internal audit teams** — counterparty and portfolio screening against published records rather than summaries. `search_company` reports what the corpus holds for a ticker — records, findings, periods — and says so plainly when it holds nothing. Search phrases this answers: *counterparty filing check, portfolio company restatement history, due diligence data for listed companies.*
+
+**Lenders, insurers and credit analysts** — testing whether a borrower's reported trend survives recomputation from its own filings. `compare_periods` and `recompute_metric` work from the filing's own published inputs, not from third-party estimates. Search phrases this answers: *borrower financial verification, credit due diligence from primary filings, recomputed growth and margin figures.*
+
+**AI agents doing research or due diligence on behalf of any of the above** — this server is the machine-readable form of the same corpus the public website reads: thirteen read-only tools, no key, no account, no rate-card conversation. Install it, call `get_corpus_stats` first, and cite records by their seal.
+
 ## Install
 
 Add to your MCP client config:
