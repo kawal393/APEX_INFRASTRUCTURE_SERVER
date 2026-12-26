@@ -4,11 +4,12 @@
  * Apex Infrastructure MCP Server
  * The public, keyless door to the Apex Infrastructure filings corpus.
  *
- * 13 read-only tools: corpus totals, company search, findings search, a
+ * 15 read-only tools: corpus totals, company search, findings search, a
  * company's findings, its latest filing, metric recomputation, period
  * comparison, source references, major findings, markets overview, seal
- * resolution, local claim verification, and the keyed API's own published
- * capabilities document.
+ * resolution, local claim verification, an entity graph lookup, a recorded
+ * filing-value timeline, and the keyed API's own published capabilities
+ * document.
  *
  * No API key is required for any tool. Corpus reads go to the same live
  * Supabase project the public website reads, through PostgREST with the

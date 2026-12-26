@@ -3,8 +3,9 @@
  * stdio round-trip check for apex-infrastructure-mcp.
  *
  * Spawns the built server (dist/index.js), runs initialize + tools/list,
- * then calls two free read tools against the LIVE corpus (get_corpus_stats
- * and search_company for UBER) and one local tool (verify_math_claim).
+ * then calls free read tools against the LIVE corpus (get_corpus_stats,
+ * search_company for UBER, entity_graph for UBER, commitment_timeline for
+ * CIK 1750) and one local tool (verify_math_claim).
  * Exits non-zero if any step fails. Run: npm run check:stdio
  */
 import { spawn } from "node:child_process";
@@ -82,6 +83,8 @@ try {
     "get_markets_overview",
     "verify_seal",
     "verify_math_claim",
+    "entity_graph",
+    "commitment_timeline",
     "get_api_capabilities",
   ];
   for (const name of expected) {
@@ -102,6 +105,46 @@ try {
   const uber = (searchJson.matches ?? []).find((m) => m.ticker === "UBER");
   if (!uber || !(uber.records_held > 0)) fail("search_company: UBER not found in the live corpus");
   console.log(`search_company UBER (live, no key) — records_held: ${uber.records_held}, findings_held: ${uber.findings_held}`);
+
+  const graph = await send("tools/call", { name: "entity_graph", arguments: { identifier: "UBER" } });
+  const graphText = graph.result?.content?.[0]?.text ?? "";
+  if (graph.result?.isError) fail("entity_graph returned a tool error");
+  const graphJson = JSON.parse(graphText);
+  if (!graphJson.success || !graphJson.found || graphJson.company?.company_key !== "UBER") {
+    fail("entity_graph: UBER not resolved in the live graph");
+  }
+  if (!graphJson.proof_layer?.layer_b || !(graphJson.proof_layer.layer_b.findings_total >= 0)) {
+    fail("entity_graph: UBER Layer B counts missing");
+  }
+  console.log(
+    `entity_graph UBER (live, no key) — resolved_via: ${graphJson.resolved_via}, edges_count: ${graphJson.edges?.count}, layer_b findings_total: ${graphJson.proof_layer.layer_b.findings_total}`,
+  );
+
+  const missing = await send("tools/call", { name: "entity_graph", arguments: { identifier: "ZZZZNOTREAL" } });
+  const missingText = missing.result?.content?.[0]?.text ?? "";
+  if (missing.result?.isError) fail("entity_graph (unknown identifier) returned a tool error");
+  const missingJson = JSON.parse(missingText);
+  if (missingJson.found !== false || !Array.isArray(missingJson.closest_matches)) {
+    fail("entity_graph: unknown identifier did not return found:false with closest_matches");
+  }
+  console.log("entity_graph unknown identifier — found: false with closest_matches, as expected");
+
+  const timeline = await send("tools/call", {
+    name: "commitment_timeline",
+    arguments: { identifier: "1750", limit: 5 },
+  });
+  const timelineText = timeline.result?.content?.[0]?.text ?? "";
+  if (timeline.result?.isError) fail("commitment_timeline returned a tool error");
+  const timelineJson = JSON.parse(timelineText);
+  if (!timelineJson.success || !timelineJson.found || !(timelineJson.total_count > 0) || timelineJson.steps?.length !== 5) {
+    fail("commitment_timeline: CIK 1750 timeline missing or not capped at the requested limit");
+  }
+  if (!timelineJson.steps[0]?.first_filing?.accession || !timelineJson.steps[0]?.later_filing?.accession) {
+    fail("commitment_timeline: first step lacks filing accession numbers");
+  }
+  console.log(
+    `commitment_timeline CIK 1750 (live, no key) — total_count: ${timelineJson.total_count}, returned: ${timelineJson.returned}`,
+  );
 
   const math = await send("tools/call", {
     name: "verify_math_claim",

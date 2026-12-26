@@ -1,11 +1,12 @@
 /**
  * Apex Infrastructure MCP tools — the open door.
  *
- * Thirteen read-only tools over the public Apex Infrastructure corpus and
- * the house arithmetic engine. Every tool works with NO API key: the corpus
- * reads use the public publishable key the website itself ships (see
- * src/corpus.ts), the capabilities read is the keyed API's own public
- * contract document, and verify_math_claim computes locally.
+ * Fifteen read-only tools over the public Apex Infrastructure corpus, its
+ * entity graph tables and the house arithmetic engine. Every tool works
+ * with NO API key: the corpus reads use the public publishable key the
+ * website itself ships (see src/corpus.ts), the capabilities read is the
+ * keyed API's own public contract document, and verify_math_claim computes
+ * locally.
  *
  * The keyed doors stay keyed, and this file does not pretend otherwise:
  *  - the api-v1 actions reconcile / verify / export / seals / usage require

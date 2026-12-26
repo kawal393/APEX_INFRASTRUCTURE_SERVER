@@ -5,7 +5,7 @@ Machine-readable install notes for agents and directory scrapers.
 ## What this is
 
 `apex-infrastructure-mcp` is a Model Context Protocol (MCP) server, run over
-stdio, that exposes thirteen read-only tools over the Apex Infrastructure
+stdio, that exposes fifteen read-only tools over the Apex Infrastructure
 filings-recomputation corpus (company filings whose arithmetic has been
 recomputed from the companies' own published inputs and sealed). No API key,
 account or sign-up is required for any tool.
@@ -36,7 +36,7 @@ Equivalent local install: `npm install apex-infrastructure-mcp`, then run the
 `get_company_findings`, `get_latest_filing`, `recompute_metric`,
 `compare_periods`, `get_source_reference`, `get_major_findings`,
 `get_markets_overview`, `verify_seal`, `verify_math_claim`,
-`get_api_capabilities`.
+`entity_graph`, `commitment_timeline`, `get_api_capabilities`.
 
 All tools are read-only. Corpus tools read the public corpus the website at
 apex-infrastructure.com reads (PostgREST with the project's public

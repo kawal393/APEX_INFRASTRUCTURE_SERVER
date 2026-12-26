@@ -4,7 +4,7 @@ Machine-readable setup for agents and directory scrapers: [llms-install.md](http
 
 The public, keyless door to the **Apex Infrastructure** filings-recomputation corpus: a public ledger of company filings whose arithmetic has been recomputed from the companies' own published inputs and sealed — the figure a company reported, our recomputation, the variance, the citation and the seal, in JSON.
 
-**No API key is required for any tool in this server.** One config line gives any MCP-capable agent (Claude, Cursor, Qoder, Cline, Windsurf, and the rest) thirteen read-only tools over the live corpus. Corpus totals at build time — 18,047 sealed records, 8,929 findings, 4,717 companies — are stated as the corpus's own stats record states them; call `get_corpus_stats` for the live numbers.
+**No API key is required for any tool in this server.** One config line gives any MCP-capable agent (Claude, Cursor, Qoder, Cline, Windsurf, and the rest) fifteen read-only tools over the live corpus. Corpus totals at build time — 18,047 sealed records, 8,929 findings, 4,717 companies — are stated as the corpus's own stats record states them; call `get_corpus_stats` for the live numbers.
 
 We publish records, not verdicts. A record states what a company reported, what the arithmetic gives from the company's own published inputs, and the source for each. A difference between two numbers is an arithmetic result — not an allegation, not an audit opinion, and not financial advice.
 
@@ -26,7 +26,7 @@ We publish records, not verdicts. A record states what a company reported, what 
 
 **Lenders, insurers and credit analysts** — testing whether a borrower's reported trend survives recomputation from its own filings. `compare_periods` and `recompute_metric` work from the filing's own published inputs, not from third-party estimates. Search phrases this answers: *borrower financial verification, credit due diligence from primary filings, recomputed growth and margin figures.*
 
-**AI agents doing research or due diligence on behalf of any of the above** — this server is the machine-readable form of the same corpus the public website reads: thirteen read-only tools, no key, no account, no rate-card conversation. Install it, call `get_corpus_stats` first, and cite records by their seal.
+**AI agents doing research or due diligence on behalf of any of the above** — this server is the machine-readable form of the same corpus the public website reads: fifteen read-only tools, no key, no account, no rate-card conversation. Install it, call `get_corpus_stats` first, and cite records by their seal.
 
 ## Install
 
@@ -61,6 +61,8 @@ Requirements: Node.js ≥ 18. No environment variables are required; the optiona
 | `get_source_reference` | The filing behind a record: accession, page/statement, quoted figures, public links. |
 | `get_major_findings` | The corpus's major findings, ranked by the divergence each finding records — the ranking the public findings pages use. |
 | `get_markets_overview` | Coverage by market (US, ASX, IN, UK, EU, JP): records, findings and companies per market, counted live. |
+| `entity_graph` | One company's position in the entity graph: Layer A identity record (name, tickers, exchanges, SIC, countries, latest filing held, LEI, parents as recorded), its recorded edges, and the Layer B and revision-summary counts held for it — each section with its source table and stamp. |
+| `commitment_timeline` | A company's recorded filing-value timeline from hunt_revisions: first filing value and later filing value per concept and period, with forms, filed dates, accession numbers and the recorded delta — ordered by period end, then first filed date. |
 | `verify_seal` | Resolve a SHA-256 seal hash (full or 8+ hex prefix) to the sealed record it belongs to. |
 | `verify_math_claim` | Recompute a claimed figure from its inputs with exact decimal arithmetic — RECONCILED, VARIANCE, INDETERMINATE or UNSUPPORTED, with reproducible hashes. Runs locally. |
 | `get_api_capabilities` | The keyed Apex API's own published contract, fetched live: its actions, credit costs and where a key is obtained. |
@@ -75,7 +77,7 @@ Corpus reads go to the same live Supabase project the public website reads, thro
 
 Apex Infrastructure has three MCP/API doors. This package is the open one.
 
-1. **This package (stdio, npm)** — the free public door. Thirteen read-only tools, no key.
+1. **This package (stdio, npm)** — the free public door. Fifteen read-only tools, no key.
 2. **The keyed REST API (api-v1)** — action-based: `reconcile`, `verify`, `export`, `seals`, `usage`. Every action except `capabilities` requires an Apex API key (`x-apex-key` header, `apex_live_…` / `apex_v_…`). The API's own document — returned by `get_api_capabilities` — names a free key tier (50 credits/month, no card) at apex-infrastructure.com/pricing and a verifier tier at apex-infrastructure.com/verify-api. Packaged reports (Standard US$0.10/call, Expanded US$1.00/call) are sold per call on metered marketplaces; they are not part of this free package.
 3. **The hosted MCP door** — a hosted MCP edge function on the Infrastructure project (`https://bckoxhxwnuvyfgjmyrqa.supabase.co/functions/v1/mcp`), generated from the website codebase. It is gated by **Supabase OAuth sign-in**: unauthenticated calls receive `{"error":"unauthorized"}` (HTTP 401), and its tools serve signed-in sessions under the caller's own token. It is the inside door, not the public one — this package exists so any agent can read the corpus without an account.
 
